@@ -1,0 +1,635 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile information within the RellGen application. It connects to an external authentication system and stores public user data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "externalAuthId": {
+          "type": "string",
+          "description": "Unique identifier for the user in the external authentication system (e.g., Firebase, Supabase). This links the RellGen profile to the authentication provider. (Relationship: UserProfile 1:1 ExternalAuthSystemUser)"
+        },
+        "username": {
+          "type": "string",
+          "description": "A unique, human-readable username chosen by the user for identification within the app."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, primarily used by the external authentication system for login and communication.",
+          "format": "email"
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL to the user's profile image stored in cloud storage (e.g., Cloudinary, AWS S3).",
+          "format": "uri"
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short biographical description provided by the user."
+        },
+        "followerCount": {
+          "type": "number",
+          "description": "The total number of users who follow this user."
+        },
+        "followingCount": {
+          "type": "number",
+          "description": "The total number of users this user is following."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "externalAuthId",
+        "username",
+        "email",
+        "followerCount",
+        "followingCount",
+        "createdAt"
+      ]
+    },
+    "Post": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Post",
+      "type": "object",
+      "description": "Represents a user-generated content post, which can include images or videos, a caption, and hashtags.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Post entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who created this post. (Relationship: UserProfile 1:N Post)"
+        },
+        "mediaUrls": {
+          "type": "array",
+          "description": "An array of URLs to images or video files associated with the post, stored in cloud storage (e.g., Cloudinary, AWS S3).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "caption": {
+          "type": "string",
+          "description": "The descriptive text provided by the user for the post."
+        },
+        "hashtags": {
+          "type": "array",
+          "description": "An array of keywords or phrases associated with the post for categorization and discoverability.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "likeCount": {
+          "type": "number",
+          "description": "The total number of 'likes' this post has received."
+        },
+        "commentCount": {
+          "type": "number",
+          "description": "The total number of comments this post has received."
+        },
+        "shareCount": {
+          "type": "number",
+          "description": "The total number of times this post has been shared."
+        },
+        "savedCount": {
+          "type": "number",
+          "description": "The total number of times this post has been saved by users."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the post was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the post was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "mediaUrls",
+        "caption",
+        "likeCount",
+        "commentCount",
+        "shareCount",
+        "savedCount",
+        "createdAt"
+      ]
+    },
+    "Reel": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Reel",
+      "type": "object",
+      "description": "Represents a short, vertical video content piece (Reel) created by a user, designed for a scrollable feed.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Reel entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who created this reel. (Relationship: UserProfile 1:N Reel)"
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "URL to the vertical video file for the reel, stored in cloud storage (e.g., Cloudinary, AWS S3).",
+          "format": "uri"
+        },
+        "aspectRatio": {
+          "type": "string",
+          "description": "The aspect ratio of the video (e.g., '9:16', '4:5', '1:1', '1.91:1').",
+          "enum": ["9:16", "4:5", "1:1", "1.91:1"]
+        },
+        "caption": {
+          "type": "string",
+          "description": "The descriptive text provided by the user for the reel."
+        },
+        "hashtags": {
+          "type": "array",
+          "description": "An array of keywords or phrases associated with the reel for categorization and discoverability.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "likeCount": {
+          "type": "number",
+          "description": "The total number of 'likes' this reel has received."
+        },
+        "commentCount": {
+          "type": "number",
+          "description": "The total number of comments this reel has received."
+        },
+        "viewCount": {
+          "type": "number",
+          "description": "The total number of times this reel has been viewed."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the reel was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the reel was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "videoUrl",
+        "caption",
+        "likeCount",
+        "commentCount",
+        "viewCount",
+        "createdAt"
+      ]
+    },
+    "Story": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Story",
+      "type": "object",
+      "description": "Represents a temporary content piece (story) that automatically expires after 24 hours.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Story entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who created this story. (Relationship: UserProfile 1:N Story)"
+        },
+        "mediaUrl": {
+          "type": "string",
+          "description": "URL to the image or video file for the story, stored in cloud storage (e.g., Cloudinary, AWS S3).",
+          "format": "uri"
+        },
+        "caption": {
+          "type": "string",
+          "description": "An optional descriptive text provided by the user for the story."
+        },
+        "expiresAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the story will automatically expire and no longer be visible.",
+          "format": "date-time"
+        },
+        "viewCount": {
+          "type": "number",
+          "description": "The total number of times this story has been viewed."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the story was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "mediaUrl",
+        "expiresAt",
+        "viewCount",
+        "createdAt"
+      ]
+    },
+    "Like": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Like",
+      "type": "object",
+      "description": "Records a user's 'like' interaction with either a Post or a Reel.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Like entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who performed the like action. (Relationship: UserProfile 1:N Like)"
+        },
+        "postId": {
+          "type": "string",
+          "description": "Reference to the Post that was liked. This property is present if the like is for a Post and should be mutually exclusive with 'reelId'. (Relationship: Post 1:N Like)"
+        },
+        "reelId": {
+          "type": "string",
+          "description": "Reference to the Reel that was liked. This property is present if the like is for a Reel and should be mutually exclusive with 'postId'. (Relationship: Reel 1:N Like)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the like was recorded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "createdAt"
+      ]
+    },
+    "Comment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Comment",
+      "type": "object",
+      "description": "Records a user's textual comment on a Post, Reel, or a reply to a Story.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Comment entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who made the comment. (Relationship: UserProfile 1:N Comment)"
+        },
+        "postId": {
+          "type": "string",
+          "description": "Reference to the Post this comment is associated with. Should be mutually exclusive with 'reelId' and 'storyId'. (Relationship: Post 1:N Comment)"
+        },
+        "reelId": {
+          "type": "string",
+          "description": "Reference to the Reel this comment is associated with. Should be mutually exclusive with 'postId' and 'storyId'. (Relationship: Reel 1:N Comment)"
+        },
+        "storyId": {
+          "type": "string",
+          "description": "Reference to the Story this comment is a reply to. Should be mutually exclusive with 'postId' and 'reelId'. (Relationship: Story 1:N Comment)"
+        },
+        "content": {
+          "type": "string",
+          "description": "The textual content of the comment or reply."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the comment was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the comment was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "content",
+        "createdAt"
+      ]
+    },
+    "SavedPost": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SavedPost",
+      "type": "object",
+      "description": "Records that a specific user has saved a particular post for later viewing.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SavedPost entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who saved the post. (Relationship: UserProfile 1:N SavedPost)"
+        },
+        "postId": {
+          "type": "string",
+          "description": "Reference to the Post that was saved. (Relationship: Post 1:N SavedPost)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the post was saved by the user.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "postId",
+        "createdAt"
+      ]
+    },
+    "Follow": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Follow",
+      "type": "object",
+      "description": "Records a unidirectional 'follow' relationship from one user to another.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Follow entity."
+        },
+        "followerId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who is initiating the follow (the follower). (Relationship: UserProfile 1:N Follow)"
+        },
+        "followingId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who is being followed. (Relationship: UserProfile 1:N Follow)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the follow relationship was established.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "followerId",
+        "followingId",
+        "createdAt"
+      ]
+    },
+    "StoryView": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StoryView",
+      "type": "object",
+      "description": "Records each instance of a user viewing a particular story, used to track view counts and viewers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StoryView entity."
+        },
+        "storyId": {
+          "type": "string",
+          "description": "Reference to the Story that was viewed. (Relationship: Story 1:N StoryView)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who viewed the story. (Relationship: UserProfile 1:N StoryView)"
+        },
+        "viewedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the story was viewed by the user.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "storyId",
+        "userId",
+        "viewedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores public and private user profile information. The document ID {userId} matches request.auth.uid (or resource.data.externalAuthId) for ownership. Publicly readable, editable by owner. Includes denormalized 'externalAuthId' for linking to the authentication system.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching their external authentication system UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/posts/{postId}",
+        "definition": {
+          "entityName": "Post",
+          "schema": {
+            "$ref": "#/backend/entities/Post"
+          },
+          "description": "Stores all public user posts. Readable by all, writable only by the post's owner (userId field). Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "postId",
+              "description": "The unique ID of the post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/reels/{reelId}",
+        "definition": {
+          "entityName": "Reel",
+          "schema": {
+            "$ref": "#/backend/entities/Reel"
+          },
+          "description": "Stores all public user reels. Readable by all, writable only by the reel's owner (userId field). Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "reelId",
+              "description": "The unique ID of the reel."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stories/{storyId}",
+        "definition": {
+          "entityName": "Story",
+          "schema": {
+            "$ref": "#/backend/entities/Story"
+          },
+          "description": "Stores user stories that expire after 24 hours. Readable by all. Writable only by the story's owner (userId field). Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "storyId",
+              "description": "The unique ID of the story."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/likes/{likeId}",
+        "definition": {
+          "entityName": "Like",
+          "schema": {
+            "$ref": "#/backend/entities/Like"
+          },
+          "description": "Records a user's like on a post or reel. Writable by the user who owns the like (userId field). Includes denormalized 'userId' and either 'postId' or 'reelId' for authorization and querying.",
+          "params": [
+            {
+              "name": "likeId",
+              "description": "The unique ID of the like record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/posts/{postId}/comments/{commentId}",
+        "definition": {
+          "entityName": "Comment",
+          "schema": {
+            "$ref": "#/backend/entities/Comment"
+          },
+          "description": "Stores comments for a specific post. Readable by all. Writable by the comment creator (userId) or deletable by the comment creator or the post owner. Includes denormalized 'userId' (comment creator) and 'postOwnerId' (owner of the parent post) for authorization independence.",
+          "params": [
+            {
+              "name": "postId",
+              "description": "The unique ID of the parent post."
+            },
+            {
+              "name": "commentId",
+              "description": "The unique ID of the comment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/reels/{reelId}/comments/{commentId}",
+        "definition": {
+          "entityName": "Comment",
+          "schema": {
+            "$ref": "#/backend/entities/Comment"
+          },
+          "description": "Stores comments for a specific reel. Readable by all. Writable by the comment creator (userId) or deletable by the comment creator or the reel owner. Includes denormalized 'userId' (comment creator) and 'reelOwnerId' (owner of the parent reel) for authorization independence.",
+          "params": [
+            {
+              "name": "reelId",
+              "description": "The unique ID of the parent reel."
+            },
+            {
+              "name": "commentId",
+              "description": "The unique ID of the comment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stories/{storyId}/comments/{commentId}",
+        "definition": {
+          "entityName": "Comment",
+          "schema": {
+            "$ref": "#/backend/entities/Comment"
+          },
+          "description": "Stores comments (replies) for a specific story. Readable by the story owner. Writable by the comment creator (userId) or deletable by the comment creator or the story owner. Includes denormalized 'userId' (comment creator) and 'storyOwnerId' (owner of the parent story) for authorization independence.",
+          "params": [
+            {
+              "name": "storyId",
+              "description": "The unique ID of the parent story."
+            },
+            {
+              "name": "commentId",
+              "description": "The unique ID of the comment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/savedPosts/{savedPostId}",
+        "definition": {
+          "entityName": "SavedPost",
+          "schema": {
+            "$ref": "#/backend/entities/SavedPost"
+          },
+          "description": "Records posts saved by a specific user. This is private data, readable and writable only by the user specified in {userId}. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who saved the post."
+            },
+            {
+              "name": "savedPostId",
+              "description": "The unique ID of the saved post record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/follows/{followId}",
+        "definition": {
+          "entityName": "Follow",
+          "schema": {
+            "$ref": "#/backend/entities/Follow"
+          },
+          "description": "Records a unidirectional follow relationship. Writable by the 'followerId'. Allows querying who follows whom. Includes denormalized 'followerId' and 'followingId' for authorization and querying.",
+          "params": [
+            {
+              "name": "followId",
+              "description": "The unique ID of the follow record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stories/{storyId}/views/{viewId}",
+        "definition": {
+          "entityName": "StoryView",
+          "schema": {
+            "$ref": "#/backend/entities/StoryView"
+          },
+          "description": "Records each view of a specific story. Viewers can create their own view. Story owner can read all views on their story. Includes denormalized 'storyId', 'userId' (viewer), and 'storyOwnerId' (owner of the parent story) for authorization independence and querying.",
+          "params": [
+            {
+              "name": "storyId",
+              "description": "The unique ID of the parent story."
+            },
+            {
+              "name": "viewId",
+              "description": "The unique ID of the story view record."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The RellGen Firestore structure is designed to adhere to the core principles of Authorization Independence, Structural Segregation, and Access Modeling, ensuring a secure, scalable, and debuggable social media application. \n\n**Authorization Independence via Denormalization:**\n*   For `UserProfile`, `Post`, `Reel`, `Story`, `Like`, `Follow`, and `SavedPost` entities, the owner's `userId` (or `externalAuthId`/`followerId` where applicable) is explicitly stored within each document. This directly ties the document to the authenticated user (`request.auth.uid`) without requiring any `get()` operations to parent documents for authorization checks. For instance, to edit a post, the rule only needs to verify `request.auth.uid == resource.data.userId` for the `/posts/{postId}` document.\n*   For `Comment` documents stored in subcollections (`/posts/{postId}/comments/{commentId}`, etc.) and `StoryView` documents in `/stories/{storyId}/views/{viewId}`, explicit denormalization is crucial. Each `Comment` document will include an additional `contentOwnerId` field (e.g., `postOwnerId`, `reelOwnerId`, `storyOwnerId`) holding the `userId` of the parent content's creator. Similarly, each `StoryView` document will include `storyOwnerId`. This allows rules to grant deletion rights to the original content owner for comments on their content, or read rights to the story owner for views on their story, using only the `resource.data` of the `Comment` or `StoryView` document, entirely eliminating expensive and non-atomic `get()` calls.\n\n**Support for QAPs (Query-Based Access Patterns - Rules are not Filters):**\n*   **Global Feeds:** Top-level collections like `/posts`, `/reels`, and `/stories` allow for efficient, security-rule-compliant `list` operations (`allow read: if true;`). Client-side applications can then perform `where` clauses and `orderBy` queries on these collections to implement latest, trending, or following-based feeds. Firebase Security Rules will not filter data; they will only grant or deny access to the data that matches the query. The global collections facilitate this discovery.\n*   **User-Specific Content/Interactions:**\n    *   `SavedPost` documents are stored under `/users/{userId}/savedPosts/{savedPostId}`. Rules can easily enforce `allow list: if request.auth.uid == userId;`, allowing users to query *only* their own saved posts directly, satisfying the QAP for personal content.\n    *   `Follow` records are in a top-level `/follows` collection. Rules can enforce `allow create, delete: if request.auth.uid == resource.data.followerId;`. To list who a user is following, the client queries `follows.where('followerId', '==', request.auth.uid)`. To list a user's followers, `follows.where('followingId', '==', request.auth.uid)`. Both are valid QAPs.\n    *   `Like` records are in a top-level `/likes` collection, enabling queries like `likes.where('userId', '==', request.auth.uid)` for a user's likes, or `likes.where('postId', '==', postId)` (if indexed) to list likes for a specific post. Rules enforce `allow create, delete: if request.auth.uid == resource.data.userId;`.\n    *   `Comment` subcollections allow for direct querying of all comments for a specific post, reel, or story (`/posts/{postId}/comments`). The rules leverage denormalized `contentOwnerId` for allowing the parent content owner to manage comments, alongside the comment creator.\n    *   `StoryView` subcollections `/stories/{storyId}/views` allow story owners to list who viewed their stories by querying that specific subcollection, with rules using denormalized `storyOwnerId`.\n\nThis architecture minimizes rule complexity by pushing authorization logic into the data structure itself through strategic denormalization and structural segregation, making rules explicit, atomic, and easy to debug."
+  }
+}

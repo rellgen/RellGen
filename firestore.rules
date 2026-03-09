@@ -1,0 +1,210 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * Momentify Security Rules
+     * 
+     * Core Philosophy:
+     * This ruleset implements a strict user-ownership model combined with high-performance 
+     * authorization through data denormalization. By storing owner UIDs (like userId, 
+     * followerId, or postOwnerId) directly on documents, we avoid costly cross-document 
+     * lookups (get() calls) while maintaining a secure environment.
+     * 
+     * Data Structure:
+     * - Top-level collections (/posts, /reels, /stories) facilitate public discovery and 
+     *   global feeds.
+     * - User-specific data is segregated either under /users/{userId} or by using 
+     *   ownership fields for filtering.
+     * - Engagement data (comments, views) are stored as subcollections of their parent 
+     *   content to maintain logical grouping.
+     * 
+     * Key Security Decisions:
+     * - Prototyping Mode: Rules prioritize authorization (who can access) over schema 
+     *   validation (data shapes) to allow for rapid iteration.
+     * - Public vs. Private: Profiles and primary content are publicly readable. Personal 
+     *   interactions like 'Saved Posts' and internal 'Story Views' are restricted to 
+     *   relevant parties.
+     * - Content Management: Owners of parent content (e.g., a Post owner) are granted 
+     *   administrative rights to delete engagement content (e.g., Comments) on their posts.
+     */
+
+    // --- Global Helper Functions ---
+
+    /** Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the provided UID matches the authenticated user's UID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** Checks if the existing document is owned by the authenticated user. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** Validates that a field is not being changed during an update. */
+    function isUnchanged(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for user profiles. Publicly readable, owned by the matching UID.
+     * @path /users/{userId}
+     * @allow (get, list) if true; (create) if auth.uid == userId;
+     * @deny (update) if auth.uid != userId;
+     * @principle Ownership-based writes with public read access.
+     */
+    match /users/{userId} {
+      allow get, list: if true;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId) && isUnchanged('externalAuthId');
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Private collection for a user's bookmarked posts.
+       * @path /users/{userId}/savedPosts/{savedPostId}
+       * @allow (read, write) if auth.uid == userId;
+       * @deny (read) if auth.uid != userId;
+       * @principle Path-based private user data segregation.
+       */
+      match /savedPosts/{savedPostId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && isUnchanged('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description Public posts. Writable only by the creator defined in 'userId' field.
+     * @path /posts/{postId}
+     * @allow (create) if auth.uid == data.userId;
+     * @deny (update) if auth.uid != resource.data.userId;
+     * @principle Field-based ownership for top-level public content.
+     */
+    match /posts/{postId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userId) && isUnchanged('userId');
+      allow delete: if isExistingOwner(resource.data.userId);
+
+      /**
+       * @description Comments on a post. Creator can edit/delete; Post owner can delete.
+       * @path /posts/{postId}/comments/{commentId}
+       * @allow (delete) if auth.uid == comment.userId || auth.uid == comment.postOwnerId;
+       * @deny (create) if auth.uid != data.userId;
+       * @principle Denormalized parent ownership for efficient sub-content moderation.
+       */
+      match /comments/{commentId} {
+        allow get, list: if true;
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow update: if isExistingOwner(resource.data.userId) && isUnchanged('userId');
+        allow delete: if isSignedIn() && (isOwner(resource.data.userId) || isOwner(resource.data.postOwnerId));
+      }
+    }
+
+    /**
+     * @description Public reels. Writable only by the creator defined in 'userId' field.
+     * @path /reels/{reelId}
+     * @allow (list) if true; (update) if auth.uid == resource.userId;
+     * @deny (delete) if auth.uid != resource.userId;
+     * @principle Owner-only writes for public vertical video content.
+     */
+    match /reels/{reelId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userId) && isUnchanged('userId');
+      allow delete: if isExistingOwner(resource.data.userId);
+
+      /**
+       * @description Comments on a reel. Creator can edit/delete; Reel owner can delete.
+       * @path /reels/{reelId}/comments/{commentId}
+       * @allow (create) if auth.uid == data.userId;
+       * @deny (update) if auth.uid != resource.userId;
+       * @principle Shared administrative control using denormalized 'reelOwnerId'.
+       */
+      match /comments/{commentId} {
+        allow get, list: if true;
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow update: if isExistingOwner(resource.data.userId) && isUnchanged('userId');
+        allow delete: if isSignedIn() && (isOwner(resource.data.userId) || isOwner(resource.data.reelOwnerId));
+      }
+    }
+
+    /**
+     * @description Ephemeral stories. Readable by all, writable only by creator.
+     * @path /stories/{storyId}
+     * @allow (get) if true; (create) if data.userId == auth.uid;
+     * @deny (update) if auth.uid != resource.userId;
+     * @principle Ownership validation for temporary content.
+     */
+    match /stories/{storyId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userId) && isUnchanged('userId');
+      allow delete: if isExistingOwner(resource.data.userId);
+
+      /**
+       * @description Private replies to stories. Readable only by story owner.
+       * @path /stories/{storyId}/comments/{commentId}
+       * @allow (read) if auth.uid == resource.storyOwnerId;
+       * @deny (read) if auth.uid != resource.storyOwnerId;
+       * @principle Privacy-focused engagement for stories.
+       */
+      match /comments/{commentId} {
+        allow get, list: if isSignedIn() && (isOwner(resource.data.userId) || isOwner(resource.data.storyOwnerId));
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow update: if isExistingOwner(resource.data.userId) && isUnchanged('userId');
+        allow delete: if isSignedIn() && (isOwner(resource.data.userId) || isOwner(resource.data.storyOwnerId));
+      }
+
+      /**
+       * @description View tracking for stories. Viewer creates, story owner reads.
+       * @path /stories/{storyId}/views/{viewId}
+       * @allow (list) if auth.uid == resource.storyOwnerId;
+       * @deny (create) if auth.uid != data.userId;
+       * @principle Analytics access restricted to the content creator.
+       */
+      match /views/{viewId} {
+        allow get, list: if isOwner(resource.data.storyOwnerId);
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow update: if false; // View records are immutable
+        allow delete: if isExistingOwner(resource.data.storyOwnerId);
+      }
+    }
+
+    /**
+     * @description Like interactions for posts/reels. Owned by the user who liked.
+     * @path /likes/{likeId}
+     * @allow (create) if auth.uid == data.userId;
+     * @deny (delete) if auth.uid != resource.userId;
+     * @principle Self-creation and deletion of engagement records.
+     */
+    match /likes/{likeId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if false; // Likes are usually not updated, only toggled (created/deleted)
+      allow delete: if isExistingOwner(resource.data.userId);
+    }
+
+    /**
+     * @description Follow relationships. Owned by the follower.
+     * @path /follows/{followId}
+     * @allow (list) if true; (create) if auth.uid == data.followerId;
+     * @deny (delete) if auth.uid != resource.followerId;
+     * @principle Social graph management through ownership of the 'follow' action.
+     */
+    match /follows/{followId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.followerId == request.auth.uid;
+      allow update: if false; // Relationships are created or deleted, not edited
+      allow delete: if isExistingOwner(resource.data.followerId);
+    }
+  }
+}
